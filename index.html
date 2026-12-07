@@ -34,7 +34,7 @@ button.b{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);colo
 </style></head><body><main>
 <h1>Mi plan de riqueza</h1>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><span class="mu">Guarda esta página como app en tu celular</span><button class="b" id="ins" style="width:auto;margin:0;padding:8px 12px">Instalar app</button></div>
-<div class="c" id="ih" style="display:none"><h2>Instalar en tu celular</h2><div class="mu">Abre esta página en el navegador (Chrome o Safari), no dentro de la app de Claude.<br><b>Android (Chrome):</b> menú ⋮ y toca “Instalar app” o “Agregar a la pantalla principal”.<br><b>iPhone (Safari):</b> botón Compartir y toca “Agregar a inicio”.<br>En iPhone, la app instalada guarda sus datos aparte del navegador, así que conviene usar siempre la misma.</div></div>
+<div class="c" id="ih" style="display:none"><h2>Instalar en Android</h2><div class="mu" id="itxt">Para instalarla, abre esta página directamente en Google Chrome. Toca el menú ⋮ de Chrome y selecciona “Instalar app” o “Agregar a la pantalla principal”. Luego confirma “Instalar”. Si no aparece, actualiza la página y vuelve a intentarlo.</div></div>
 <button class="b" id="hw" style="margin:0 0 10px;background:var(--gd)">Cómo usar la app</button>
 <nav id="nv"></nav>
 
@@ -180,9 +180,18 @@ $("ab").onclick=function(){var a=N($("aa").value);if(a<=0)return;S.sav.push({m:$
 function applyPay(p){if(!p)return;S.liq=p.liq;S.vr=sum(p.h.filter(function(x){return info(x[0]).t=="Variable"}))}
 function pmSel(){var v=byM(S.pm)?S.pm:(last()?last().m:"");$("pm").innerHTML=S.pays.length?S.pays.map(function(p){return '<option'+(p.m==v?' selected':'')+'>'+esc(p.m)+'</option>'}).join(""):'<option>Sin liquidaciones</option>'}
 $("pm").onchange=function(){S.pm=$("pm").value;applyPay(byM(S.pm));save();fill();plan();ahorro()};
-var dp=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
-if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)$("ins").style.display="none";
-$("ins").onclick=function(){if(dp){dp.prompt();dp=null}else $("ih").style.display=$("ih").style.display=="none"?"block":"none"};
+var dp=null;
+var installedNow=function(){return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true};
+function installState(){if(installedNow()){$("ins").style.display="none";$ ("ih").style.display="none"}}
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;$ ("ins").textContent="Instalar app";$ ("ih").style.display="none"});
+window.addEventListener("appinstalled",function(){$("ins").style.display="none";$ ("ih").style.display="none";dp=null});
+installState();
+$("ins").onclick=async function(){
+ if(installedNow()){installState();return}
+ if(dp){var promptEvent=dp;dp=null;try{await promptEvent.prompt();var choice=await promptEvent.userChoice;if(choice&&choice.outcome==="accepted"){$("ins").textContent="Instalando…"}else{$("ins").textContent="Instalar app"}}catch(err){$("ih").style.display="block"}return}
+ // Chrome Android no siempre expone el aviso automático; ofrecer la ruta manual real.
+ $("ih").style.display=$("ih").style.display==="none"?"block":"none";
+};
 function all(){pmSel();showPay();utm();fill();$("ut").value=dots(S.utm||72802);$("pu").value=S.pu?String(S.pu).replace(".",","):"";plan();hist();ahorro();if(!$("am").value)$("am").value=last()?last().m:""}
 document.addEventListener("input",function(e){var t=e.target;if(t.dataset&&t.dataset.m!=null)t.value=t.value.trim()===""?"":dots(N(t.value))},true);
 function wel(o){$("wl").className=o?"ov on":"ov";if(!o)try{localStorage.setItem("mpr_w","1")}catch(e){}}
