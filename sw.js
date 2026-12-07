@@ -1,4 +1,4 @@
-const CACHE = 'mi-plan-riqueza-v7';
+const CACHE = 'mi-plan-riqueza-v8';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './lib/pdf.min.js', './lib/pdf.worker.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',

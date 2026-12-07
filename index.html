@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <script>
-window.APPV="v7";
+window.APPV="v8";
 function diag(m,bad){try{var d=document.getElementById("diag");if(!d){d=document.createElement("div");d.id="diag";d.onclick=function(){d.remove()};d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 12px;font:13px/1.35 system-ui,sans-serif;white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto";(document.body||document.documentElement).appendChild(d)}
 d.style.background=bad?"#b3402a":"#1f2937";d.style.color="#fff";d.textContent=m+" [app "+window.APPV+"] (toca para cerrar)"}catch(e){}}
 window.addEventListener("error",function(e){diag("Error: "+(e.message||"desconocido")+(e.filename?" en "+e.filename.split("/").pop()+":"+e.lineno:""),1)});
@@ -51,6 +51,8 @@ button.b{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);colo
 <button class="b" id="hw" style="margin:0 0 10px;background:var(--gd)">Cómo usar la app</button>
 <nav id="nv"></nav>
 
+<section id="s4"><div id="rsm"></div></section>
+
 <section id="s0">
 <label class="up">Toca para subir tu liquidación (PDF)<input type="file" id="pdf" accept="application/pdf"></label>
 <div class="mu" id="st" style="margin-bottom:12px">Se guarda en este dispositivo. Cada liquidación nueva se suma a tu historial.</div>
@@ -84,11 +86,11 @@ button.b{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);colo
 
 
 <p class="mu">Orientación general, no es asesoría financiera. Rentabilidades y productos conviene verificarlos antes de invertir.</p>
-<p class="mu" style="text-align:center;font-size:12px;opacity:.8">v7 · <a href="#" id="bk" style="color:inherit">Respaldar datos</a> · <a href="#" id="rs2" style="color:inherit">Restaurar</a> · <a href="#" onclick="resetApp();return false" style="color:inherit">Actualizar app</a><input type="file" id="rf" accept=".json,application/json" style="display:none"></p>
+<p class="mu" style="text-align:center;font-size:12px;opacity:.8">v8 · <a href="#" id="bk" style="color:inherit">Respaldar datos</a> · <a href="#" id="rs2" style="color:inherit">Restaurar</a> · <a href="#" onclick="resetApp();return false" style="color:inherit">Actualizar app</a><input type="file" id="rf" accept=".json,application/json" style="display:none"></p>
 </main>
 <div class="ov" id="wl"><div class="md"><h3>Bienvenido a Mi plan de riqueza</h3><div class="mu">Soy Luis Rivera, creador de esta app. La hice para que entiendas tu liquidación de sueldo y armes un plan de ahorro realista, basado en lo que de verdad ganas.</div>
 <h4>Para qué sirve</h4><ul><li>Entender cada ítem de tu liquidación: qué ganas, qué te descuentan y cuánto llega a tu banco.</li><li>Calcular cuánto puedes ahorrar sin quedarte sin plata para el día a día.</li><li>Llevar tu historial y tu ahorro, avanzando por los 4 niveles: Sobrevivir, Estabilizar, Crecer y Libre.</li></ul>
-<h4>Cómo usarla</h4><ol><li><b>Subir:</b> sube el PDF de tu liquidación y revisa la explicación de cada ítem.</li><li><b>Plan:</b> elige qué mes usar, revisa tus gastos fijos (puedes agregar los tuyos) y ajusta qué porcentaje del sobrante ahorras. Si tu pensión se fija en UTM, anota el valor de la UTM.</li><li><b>Historial:</b> elige un mes para ver su detalle y compara dos meses para ver qué cambió.</li><li><b>Ahorro:</b> anota cuánto ahorraste y dónde, y mira tu avance y consejos.</li></ol>
+<h4>Cómo usarla</h4><ol><li><b>Resumen:</b> mira en una sola pantalla tu último sueldo, tu plan de ahorro y cómo vas.</li><li><b>Subir:</b> sube el PDF de tu liquidación y revisa la explicación de cada ítem.</li><li><b>Plan:</b> elige qué mes usar, revisa tus gastos fijos (puedes agregar los tuyos) y ajusta qué porcentaje del sobrante ahorras. Si tu pensión se fija en UTM, anota el valor de la UTM.</li><li><b>Historial:</b> elige un mes para ver su detalle y compara dos meses para ver qué cambió.</li><li><b>Ahorro:</b> anota cuánto ahorraste y dónde, y mira tu avance y consejos.</li></ol>
 <div class="mu" style="margin-top:10px">Tus datos se guardan solo en este dispositivo y no se envían a ningún servidor. Esta app da orientación general y no es asesoría financiera. Puedes volver a ver esta guía con el botón “Cómo usar la app”.</div>
 <div style="margin-top:10px;font-weight:600">Luis Rivera<br><span class="mu" style="font-weight:400">Creador de la app</span></div>
 <button class="b" id="wc">Empezar</button></div></div>
@@ -113,7 +115,7 @@ function mk(m){var a=String(m).match(/([A-ZÁÉÍÓÚ]+) DE (\d{4})/),i=a?MS.ind
 function sortPays(){S.pays.sort(function(a,b){return mk(a.m)-mk(b.m)})}
 sortPays();
 
-var T=["Subir","Plan","Historial","Ahorro"];
+var T=["Resumen","Subir","Plan","Historial","Ahorro"];
 $("nv").innerHTML=T.map(function(t,i){return '<button data-i="'+i+'">'+t+'</button>'}).join("");
 function tab(i){document.querySelectorAll("section").forEach(function(s,j){s.className=j==i?"on":""});document.querySelectorAll("nav button").forEach(function(b,j){b.className=j==i?"on":""})}
 $("nv").onclick=function(e){if(e.target.dataset.i)tab(+e.target.dataset.i)};
@@ -195,7 +197,7 @@ h+='<div class="mu">Tu plan sugiere ahorrar '+fmt(c.sv)+' al mes.</div></div>';
 if(S.sav.length){h+='<div class="c"><h2>Dónde está tu plata</h2>'+PL.filter(function(k){return by[k]}).map(function(k){return '<div class="r"><span>'+k+'</span><b>'+fmt(by[k])+'</b></div>'}).join("")+'</div><div class="c"><h2>Registro</h2>'+S.sav.map(function(x,i){return '<div class="r"><span>'+esc(x.m)+' · '+x.p+'</span><span><b>'+fmt(x.a)+'</b> <button class="x" data-s="'+i+'">Borrar</button></span></div>'}).join("")+'</div>'}
 var A=[["Cuenta de ahorro o fondo mutuo de muy bajo riesgo: dejan sacar la plata rápido. Úsalos para tu colchón.","Primero paga deudas caras (tarjetas y créditos de consumo): rinden más que cualquier inversión."],["Depósito a plazo o fondo mutuo de renta fija corta para tu fondo de 6 meses, separado de tu cuenta diaria.","Los meses con muchos extras, ahorra más. Los meses flojos, el mínimo."],["APV: permite beneficio tributario y es un buen paso para largo plazo.","Fondos mutuos balanceados o ETFs diversificados reparten el riesgo. Invierte siempre el mismo monto cada mes."]][lvl-1];
 h+='<div class="c"><h2>Consejos para tu nivel ('+lvl+')</h2>'+A.map(function(x){return '<div class="it">'+x+'</div>'}).join("")+'<div class="it">Programa una transferencia automática el día que te pagan, así ahorras antes de gastar.</div><div class="it">Un tercio de lo que ganas en extras (festivos, viajes) conviene que vaya directo a ahorro: es plata que no está asegurada.</div></div>';
-$("sa").innerHTML=h}
+$("sa").innerHTML=h;resumen()}
 $("sa").onclick=function(e){if(e.target.dataset.s!=null){S.sav.splice(+e.target.dataset.s,1);save();ahorro()}};
 $("ab").onclick=function(){var a=N($("aa").value);if(a<=0)return;S.sav.push({m:$("am").value||"Sin mes",a:a,p:$("ap").value});$("aa").value="";save();ahorro()};
 function applyPay(p){if(!p)return;S.liq=p.liq;S.vr=sum(p.h.filter(function(x){return info(x[0]).t=="Variable"}))}
@@ -211,13 +213,30 @@ insB.onclick=function(){
 if(dp){dp.prompt();dp.userChoice.then(function(r){dp=null;if(r&&r.outcome==="accepted")hideIns()}).catch(function(){dp=null})}
 else insH.style.display=insH.style.display==="none"?"block":"none"};
 if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+function resumen(){var P=last(),c=calc(),tot=S.sav.reduce(function(a,x){return a+x.a},0),h="";
+if(!P){$("rsm").innerHTML='<div class="c"><h2>Resumen</h2><div class="mu">Aún no hay liquidaciones. Ve a la pestaña <b>Subir</b> y sube tu PDF para ver aquí tu resumen.</div></div>';return}
+var H=sum(P.h),D=sum(P.d),pr=S.pays[S.pays.length-2],d=pr?P.liq-pr.liq:null;
+h+='<div class="c"><h2>Tu último mes · '+esc(P.m)+'</h2><div class="mu">Lo que llegó a tu banco</div><div class="big">'+fmt(P.liq)+'</div>'
++(d===null?'':'<div class="mu">'+(d>0?"▲ ":d<0?"▼ ":"")+'<span class="'+(d>0?"pos":d<0?"neg":"")+'">'+(d>0?"+":"")+fmt(d)+'</span> respecto a '+esc(pr.m)+'</div>')
++'<div class="r"><span>Haberes (ganas)</span><b>'+fmt(H)+'</b></div><div class="r"><span>Descuentos</span><b>'+fmt(D)+'</b></div><div class="mu">Te descuentan el '+(H?Math.round(D/H*100):0)+'% de lo que ganas.</div></div>';
+var vr=S.vr||0;
+h+='<div class="c"><h2>Tu plan de ahorro</h2><div class="r"><span>Gastos fijos</span><b>'+fmt(c.fj)+'</b></div><div class="r"><span>Te sobra después de gastos fijos</span><b class="'+(c.neto-c.fj<0?"neg":"")+'">'+fmt(c.neto-c.fj)+'</b></div><div class="r"><span>Ahorro recomendado ('+S.pc+'%)</span><b class="pos">'+fmt(c.sv)+'</b></div><div class="r"><span>Para el día a día</span><b>'+fmt(c.dia)+'</b></div>'
++'<div class="mu">Si un mes no tienes extras ('+fmt(vr)+' este mes, el '+(H?Math.round(vr/H*100):0)+'% de tus haberes), tu líquido bajaría a unos '+fmt(c.lo)+'.</div>'+(c.neto<c.fj?'<p class="w">Tus gastos fijos superan tu líquido.</p>':c.lo<c.fj?'<p class="w">Sin extras no alcanzas a cubrir tus gastos fijos.</p>':"")+'</div>';
+var m1=c.g,m2=6*c.g,lvl=tot<m1?1:tot<m2?2:3,NM=["Sobrevivir","Estabilizar","Crecer"],nx=lvl==1?m1:lvl==2?m2:0;
+h+='<div class="c"><h2>Tu ahorro</h2><div class="big">'+fmt(tot)+'</div><div class="mu">Nivel '+lvl+': '+NM[lvl-1]+(c.g>0?' · cubres '+(tot/c.g).toLocaleString("es-CL",{maximumFractionDigits:1})+' meses de gastos':'')+'</div><div class="bar"><i style="background:var(--ac);width:'+Math.min(100,tot/(m2||1)*100)+'%"></i></div>'
++(nx&&c.sv>0?'<div class="mu">Te faltan '+fmt(nx-tot)+' para la siguiente meta: unos '+Math.ceil((nx-tot)/c.sv)+' meses ahorrando '+fmt(c.sv)+'.</div>':nx?'':'<div class="mu pos">Ya superaste la meta de 6 meses de gastos. Sigue invirtiendo cada mes.</div>')+'</div>';
+var L=S.pays.slice(-6),mx=Math.max.apply(null,L.map(function(x){return x.liq}).concat([1]));
+if(L.length>1)h+='<div class="c"><h2>Tu líquido mes a mes</h2>'+L.map(function(x){return '<div class="r"><span style="flex:0 0 120px;font-size:12px">'+esc(x.m)+'</span><span style="flex:1;background:var(--bd);border-radius:6px;height:12px;overflow:hidden"><i style="display:block;height:100%;width:'+(x.liq/mx*100)+'%;background:var(--ac)"></i></span><b style="font-size:13px">'+fmt(x.liq)+'</b></div>'}).join("")+'</div>';
+h+='<p class="mu" style="text-align:center">UTM vigente: '+fmt(S.utm||72802)+'</p>';
+$("rsm").innerHTML=h}
+
 function all(){pmSel();showPay();utm();fill();$("ut").value=dots(S.utm||72802);$("pu").value=S.pu?String(S.pu).replace(".",","):"";plan();hist();ahorro();if(!$("am").value)$("am").value=last()?last().m:""}
 document.addEventListener("input",function(e){var t=e.target;if(t.dataset&&t.dataset.m!=null)t.value=t.value.trim()===""?"":dots(N(t.value))},true);
 function wel(o){$("wl").className=o?"ov on":"ov";if(!o)try{localStorage.setItem("mpr_w","1")}catch(e){}}
 $("hw").onclick=function(){wel(1)};$("wc").onclick=function(){wel(0)};
 var sw=false;try{sw=localStorage.getItem("mpr_w")}catch(e){}
 if(!sw)wel(1);
-all();tab(S.pays.length?2:0);
+all();tab(0);
 function utmAuto(){
 if(!navigator.onLine||!window.fetch)return;
 var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){ac&&ac.abort()},10000);
