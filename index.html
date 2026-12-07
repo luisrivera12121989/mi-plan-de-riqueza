@@ -78,7 +78,7 @@ button.b{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);colo
 <div class="mu" style="margin-top:10px">Tus datos se guardan solo en este dispositivo y no se envían a ningún servidor. Esta app da orientación general y no es asesoría financiera. Puedes volver a ver esta guía con el botón “Cómo usar la app”.</div>
 <div style="margin-top:10px;font-weight:600">Luis Rivera<br><span class="mu" style="font-weight:400">Creador de la app</span></div>
 <button class="b" id="wc">Empezar</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="lib/pdf.min.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)},fmt=function(n){return (n<0?"-":"")+"$"+Math.abs(Math.round(n)).toLocaleString("es-CL")};
 var N=function(s){return parseInt(String(s).replace(/\D/g,""),10)||0},dots=function(n){return String(Math.round(n)||0).replace(/\B(?=(\d{3})+(?!\d))/g,".")};
@@ -122,7 +122,7 @@ if(am&&n.length){var v=parseInt(am.s.replace(/\./g,""),10),re=am.x+am.w;(Math.ab
 var TP=A.filter(function(a){return /^TOTAL A PAGAR/i.test(a.s)})[0],tq=TP&&A.filter(function(a){return /^[\d.]{5,}$/.test(a.s)&&Math.abs(a.y-TP.y)<4})[0],m=tx.match(/MES DE LIQUIDACI.N\s*:\s*([A-Za-zÁÉÍÓÚáéíóú]+ DE \d{4})/i);
 if(!h.length)throw 1;return{m:m?m[1].toUpperCase():"Liquidación "+(S.pays.length+1),h:h,d:de,liq:tq?parseInt(tq.s.replace(/\./g,""),10):sum(h)-sum(de)}}
 $("pdf").onchange=async function(e){var f=e.target.files[0];if(!f)return;$("st").textContent="Leyendo liquidación…";
-try{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+try{pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";
 var p=await readPdf(f);S.pays=S.pays.filter(function(x){return x.m!=p.m}).concat([p]);sortPays();cur=p;S.sel=p.m;if(!byM(S.pm))applyPay(last());save();
 $("st").textContent="Listo: "+p.m+" guardada con "+(p.h.length+p.d.length)+" ítems.";all()}
 catch(x){$("st").textContent="No pude leer este PDF. Puedes escribir tus cifras en la pestaña Plan."}};
