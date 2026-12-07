@@ -1,11 +1,11 @@
-const CACHE = 'mi-plan-riqueza-v2';
+const CACHE = 'mi-plan-riqueza-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest',
   './lib/pdf.min.js', './lib/pdf.worker.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(a => c.add(new Request(a, {cache: 'reload'})).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
@@ -13,12 +13,17 @@ self.addEventListener('activate', e => {
     await self.clients.claim();
   })());
 });
+// Red primero (siempre la versión más nueva); caché solo si no hay conexión.
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(() => caches.match('./index.html')));
-    return;
-  }
-  e.respondWith(caches.match(req).then(c => c || fetch(req)));
+  e.respondWith((async () => {
+    try {
+      const res = await fetch(req, {cache: 'no-cache'});
+      if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
+      return res;
+    } catch (_) {
+      return (await caches.match(req)) || (req.mode === 'navigate' ? await caches.match('./index.html') : Response.error());
+    }
+  })());
 });

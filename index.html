@@ -1,5 +1,18 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
+<script>
+window.APPV="v4";
+function diag(m,bad){try{var d=document.getElementById("diag");if(!d){d=document.createElement("div");d.id="diag";d.onclick=function(){d.remove()};d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 12px;font:13px/1.35 system-ui,sans-serif;white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto";(document.body||document.documentElement).appendChild(d)}
+d.style.background=bad?"#b3402a":"#1f2937";d.style.color="#fff";d.textContent=m+" [app "+window.APPV+"] (toca para cerrar)"}catch(e){}}
+window.addEventListener("error",function(e){diag("Error: "+(e.message||"desconocido")+(e.filename?" en "+e.filename.split("/").pop()+":"+e.lineno:""),1)});
+window.addEventListener("unhandledrejection",function(e){diag("Error: "+((e.reason&&e.reason.message)||e.reason),1)});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="pdf"){var f=e.target.files&&e.target.files[0];diag(f?"Archivo recibido: "+f.name+" ("+Math.round(f.size/1024)+" KB). Leyendo…":"No se recibió ningún archivo")}},true);
+function resetApp(){var go=function(){location.replace(location.pathname+"?r="+Date.now())};
+try{var a=[];if(navigator.serviceWorker)a.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
+if(window.caches)a.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}));
+Promise.all(a).then(go,go)}catch(e){go()}}
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi Plan de Riqueza</title>
 <meta name="theme-color" content="#043513"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi Plan"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -71,6 +84,7 @@ button.b{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);colo
 
 
 <p class="mu">Orientación general, no es asesoría financiera. Rentabilidades y productos conviene verificarlos antes de invertir.</p>
+<p class="mu" style="text-align:center">Versión v4 · <a href="#" onclick="resetApp();return false" style="color:var(--ac)">Actualizar app (limpiar copia guardada)</a></p>
 </main>
 <div class="ov" id="wl"><div class="md"><h3>Bienvenido a Mi plan de riqueza</h3><div class="mu">Soy Luis Rivera, creador de esta app. La hice para que entiendas tu liquidación de sueldo y armes un plan de ahorro realista, basado en lo que de verdad ganas.</div>
 <h4>Para qué sirve</h4><ul><li>Entender cada ítem de tu liquidación: qué ganas, qué te descuentan y cuánto llega a tu banco.</li><li>Calcular cuánto puedes ahorrar sin quedarte sin plata para el día a día.</li><li>Llevar tu historial y tu ahorro, avanzando por los 4 niveles: Sobrevivir, Estabilizar, Crecer y Libre.</li></ul>
@@ -79,6 +93,7 @@ button.b{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);colo
 <div style="margin-top:10px;font-weight:600">Luis Rivera<br><span class="mu" style="font-weight:400">Creador de la app</span></div>
 <button class="b" id="wc">Empezar</button></div></div>
 <script src="lib/pdf.min.js"></script>
+<script>window.pdfFallback=false;if(typeof pdfjsLib==="undefined"){document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>');window.pdfFallback=true}</script>
 <script>
 var $=function(i){return document.getElementById(i)},fmt=function(n){return (n<0?"-":"")+"$"+Math.abs(Math.round(n)).toLocaleString("es-CL")};
 var N=function(s){return parseInt(String(s).replace(/\D/g,""),10)||0},dots=function(n){return String(Math.round(n)||0).replace(/\B(?=(\d{3})+(?!\d))/g,".")};
@@ -122,10 +137,10 @@ if(am&&n.length){var v=parseInt(am.s.replace(/\./g,""),10),re=am.x+am.w;(Math.ab
 var TP=A.filter(function(a){return /^TOTAL A PAGAR/i.test(a.s)})[0],tq=TP&&A.filter(function(a){return /^[\d.]{5,}$/.test(a.s)&&Math.abs(a.y-TP.y)<4})[0],m=tx.match(/MES DE LIQUIDACI.N\s*:\s*([A-Za-zÁÉÍÓÚáéíóú]+ DE \d{4})/i);
 if(!h.length)throw 1;return{m:m?m[1].toUpperCase():"Liquidación "+(S.pays.length+1),h:h,d:de,liq:tq?parseInt(tq.s.replace(/\./g,""),10):sum(h)-sum(de)}}
 $("pdf").onchange=async function(e){var f=e.target.files[0];if(!f)return;$("st").textContent="Leyendo liquidación…";
-try{pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";
+try{if(typeof pdfjsLib==="undefined")throw new Error("pdf.js no cargó (falta la carpeta lib/ en GitHub o no hay internet)");pdfjsLib.GlobalWorkerOptions.workerSrc=window.pdfFallback?"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js":"lib/pdf.worker.min.js";
 var p=await readPdf(f);S.pays=S.pays.filter(function(x){return x.m!=p.m}).concat([p]);sortPays();cur=p;S.sel=p.m;if(!byM(S.pm))applyPay(last());save();
-$("st").textContent="Listo: "+p.m+" guardada con "+(p.h.length+p.d.length)+" ítems.";all()}
-catch(x){$("st").textContent="No pude leer este PDF. Puedes escribir tus cifras en la pestaña Plan."}};
+var dg=document.getElementById("diag");if(dg)dg.remove();$("st").textContent="Listo: "+p.m+" guardada con "+(p.h.length+p.d.length)+" ítems.";all()}
+catch(x){console.error(x);$("st").textContent=(x===1?"No reconocí el formato de esta liquidación (no encontré HABERES, DESCUENTOS, CONCEPTO o TOT.).":"No pude leer este PDF: "+(x&&x.message?x.message:x)+" [app "+window.APPV+"]")+" Puedes escribir tus cifras en la pestaña Plan."}};
 
 function calc(){var fj=S.ex.reduce(function(a,b){return a+b.a},0),neto=S.liq-S.ds,sob=Math.max(0,neto-fj),p=S.pc/100,sv=sob*p,dia=sob-sv,lo=S.liq-S.vr*.78-S.ds;
 return{fj:fj,neto:neto,sob:sob,sv:sv,dia:dia,lo:lo,sl:Math.max(0,lo-fj)*p,g:fj+dia}}
