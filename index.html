@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <script>
-window.APPV="v9";
+window.APPV="v11";
 function diag(m,bad){try{var d=document.getElementById("diag");if(!d){d=document.createElement("div");d.id="diag";d.onclick=function(){d.remove()};d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 12px;font:13px/1.35 system-ui,sans-serif;white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto";(document.body||document.documentElement).appendChild(d)}
 d.style.background=bad?"#b3402a":"#1f2937";d.style.color="#fff";d.textContent=m+" [app "+window.APPV+"] (toca para cerrar)"}catch(e){}}
 window.addEventListener("error",function(e){diag("Error: "+(e.message||"desconocido")+(e.filename?" en "+e.filename.split("/").pop()+":"+e.lineno:""),1)});
@@ -38,9 +38,9 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 .up{display:block;text-align:center;border:2px dashed var(--gd);border-radius:14px;padding:18px;cursor:pointer;background:var(--cd);margin-bottom:6px}.up input{display:none}
 .mu{color:var(--mu);font-size:13px}.big{font-size:32px;font-weight:700;color:var(--ac)}.w{color:var(--wr);font-weight:600;font-size:14px}
 .it{border-top:1px solid var(--bd);padding:8px 0;font-size:14px}.it:first-child{border-top:0}.it .h{display:flex;justify-content:space-between;gap:8px;font-weight:600}
-.tg{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:var(--bd);margin-right:4px;font-weight:600}.tg.n{background:var(--gd);color:#fff}
+.it .h span:last-child{white-space:nowrap}.tg{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:var(--bd);margin-right:4px;font-weight:600}.tg.n{background:var(--gd);color:#fff}
 .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--bd);margin:8px 0}.bar i{display:block}
-.tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{padding:6px 3px;text-align:right;border-top:1px solid var(--bd)}.tb td:first-child,.tb th:first-child{text-align:left}
+.tb{width:100%;border-collapse:collapse;font-size:13px}.tb td,.tb th{padding:6px 3px;text-align:right;border-top:1px solid var(--bd)}.tb td:first-child,.tb th:first-child{text-align:left}.tb td,.tb th{white-space:nowrap}
 button.b{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:15px;width:100%;margin-top:8px}button.x{border:0;background:none;color:var(--wr);font-size:13px}
 .lv{border-left:4px solid var(--gd);padding:3px 0 3px 10px;margin:9px 0;font-size:14px}.pos{color:var(--ac)}.neg{color:var(--wr)}
 .neon{margin-top:8px;padding:12px;border-radius:14px;text-align:center;border:1px solid #39ff9c;box-shadow:0 0 12px rgba(57,255,156,.35),inset 0 0 10px rgba(57,255,156,.12)}#rm{font-size:30px;font-weight:700;color:#1fd47f;text-shadow:0 0 10px rgba(57,255,156,.6)}#rm.ng{color:var(--wr);text-shadow:none}html{-webkit-text-size-adjust:100%}.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.ov.on{display:flex}.md{background:var(--cd);color:var(--tx);border-radius:16px;max-width:460px;width:100%;max-height:85vh;overflow-y:auto;padding:18px;border:1px solid var(--bd);box-shadow:0 0 18px rgba(57,255,156,.25)}.md h3{margin:0 0 6px;font-size:21px}.md h4{margin:12px 0 4px;font-size:13px;color:var(--ac);text-transform:uppercase;letter-spacing:.04em}.md ol,.md ul{padding-left:20px;margin:4px 0}.md li{margin:6px 0;font-size:14px}select{font-size:16px!important}main{overflow-wrap:anywhere}@media(max-width:420px){main{padding:10px}.m input{width:96px}.big{font-size:28px}#rm{font-size:26px}}
@@ -83,14 +83,22 @@ button.b{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);colo
 <div class="r"><label>Cuánto ahorraste</label><span class="m">$<input type="text" data-m id="aa" inputmode="numeric"></span></div>
 <div class="r"><label>Dónde</label><select id="ap" style="width:170px"><option>Cuenta de ahorro</option><option>Fondo mutuo</option><option>Depósito a plazo</option><option>APV</option><option>ETF / acciones</option><option>Efectivo</option><option>Otro</option></select></div>
 <button class="b" id="ab">Guardar ahorro</button></div><div id="sa"></div></section>
+<section id="s5"><label class="up">Toca para subir tu Informe de Deudas de la CMF (PDF)<input type="file" id="dpdf" accept="application/pdf"></label>
+<div class="mu" id="dst" style="margin-bottom:12px">Descárgalo gratis en cmfchile.cl con tu ClaveÚnica. Solo se guardan las deudas, en este dispositivo: tu RUT y tu nombre no se guardan.</div>
+<div id="dl"></div>
+<div id="dcc" style="display:none"><div class="c"><h2>Ajusta tu plan</h2>
+<div class="r"><label>Interés mensual estimado<br><span class="mu">el informe no trae tasas; pide el CAE a cada acreedor</span></label><span class="m"><input type="text" id="dr" inputmode="decimal" style="width:60px">%</span></div>
+<div class="r" style="display:block"><div>Del sobrante de tu mes sin extras, destinas a deudas el <b id="dpv"></b></div><input type="range" id="dp" min="20" max="80"></div>
+<div class="r"><label>Monto fijo mensual<br><span class="mu">opcional: reemplaza el cálculo automático</span></label><span class="m">$<input type="text" data-m id="dov" inputmode="numeric"></span></div></div></div>
+<div id="dpl"></div></section>
 
 
 <p class="mu">Orientación general, no es asesoría financiera. Rentabilidades y productos conviene verificarlos antes de invertir.</p>
-<p class="mu" style="text-align:center;font-size:12px;opacity:.8">v9 · <a href="#" id="bk" style="color:inherit">Respaldar datos</a> · <a href="#" id="rs2" style="color:inherit">Restaurar</a> · <a href="#" onclick="resetApp();return false" style="color:inherit">Actualizar app</a><input type="file" id="rf" accept=".json,application/json" style="display:none"></p>
+<p class="mu" style="text-align:center;font-size:12px;opacity:.8">v11 · <a href="#" id="bk" style="color:inherit">Respaldar datos</a> · <a href="#" id="rs2" style="color:inherit">Restaurar</a> · <a href="#" onclick="resetApp();return false" style="color:inherit">Actualizar app</a><input type="file" id="rf" accept=".json,application/json" style="display:none"></p>
 </main>
 <div class="ov" id="wl"><div class="md"><h3>Bienvenido a Mi plan de riqueza</h3><div class="mu">Soy Luis Rivera, creador de esta app. La hice para que entiendas tu liquidación de sueldo y armes un plan de ahorro realista, basado en lo que de verdad ganas.</div>
 <h4>Para qué sirve</h4><ul><li>Entender cada ítem de tu liquidación: qué ganas, qué te descuentan y cuánto llega a tu banco.</li><li>Calcular cuánto puedes ahorrar sin quedarte sin plata para el día a día.</li><li>Llevar tu historial y tu ahorro, avanzando por los 4 niveles: Sobrevivir, Estabilizar, Crecer y Libre.</li></ul>
-<h4>Cómo usarla</h4><ol><li><b>Resumen:</b> mira en una sola pantalla tu último sueldo, tu plan de ahorro y cómo vas.</li><li><b>Subir:</b> sube el PDF de tu liquidación y revisa la explicación de cada ítem.</li><li><b>Plan:</b> elige qué mes usar, revisa tus gastos fijos (puedes agregar los tuyos) y ajusta qué porcentaje del sobrante ahorras. Si tu pensión se fija en UTM, anota el valor de la UTM.</li><li><b>Historial:</b> elige un mes para ver su detalle y compara dos meses para ver qué cambió.</li><li><b>Ahorro:</b> anota cuánto ahorraste y dónde, y mira tu avance y consejos.</li></ol>
+<h4>Cómo usarla</h4><ol><li><b>Resumen:</b> mira en una sola pantalla tu último sueldo, tu plan de ahorro y cómo vas.</li><li><b>Subir:</b> sube el PDF de tu liquidación y revisa la explicación de cada ítem.</li><li><b>Plan:</b> elige qué mes usar, revisa tus gastos fijos (puedes agregar los tuyos) y ajusta qué porcentaje del sobrante ahorras. Si tu pensión se fija en UTM, anota el valor de la UTM.</li><li><b>Historial:</b> elige un mes para ver su detalle y compara dos meses para ver qué cambió.</li><li><b>Ahorro:</b> anota cuánto ahorraste y dónde, y mira tu avance y consejos.</li><li><b>Deudas:</b> sube tu Informe de Deudas de la CMF y recibe un plan conservador de pago, calculado con tu mes sin extras.</li></ol>
 <div class="mu" style="margin-top:10px">Tus datos se guardan solo en este dispositivo y no se envían a ningún servidor. Esta app da orientación general y no es asesoría financiera. Puedes volver a ver esta guía con el botón “Cómo usar la app”.</div>
 <div style="margin-top:10px;font-weight:600">Luis Rivera<br><span class="mu" style="font-weight:400">Creador de la app</span></div>
 <button class="b" id="wc">Empezar</button></div></div>
@@ -115,9 +123,9 @@ function mk(m){var a=String(m).match(/([A-ZÁÉÍÓÚ]+) DE (\d{4})/),i=a?MS.ind
 function sortPays(){S.pays.sort(function(a,b){return mk(a.m)-mk(b.m)})}
 sortPays();
 
-var T=["Resumen","Subir","Plan","Historial","Ahorro"];
+var T=["Resumen","Subir","Plan","Historial","Ahorro","Deudas"];
 $("nv").innerHTML=T.map(function(t,i){return '<button data-i="'+i+'">'+t+'</button>'}).join("");
-function tab(i){document.querySelectorAll("section").forEach(function(s,j){s.className=j==i?"on":""});document.querySelectorAll("nav button").forEach(function(b,j){b.className=j==i?"on":""})}
+function tab(i){if(i==5)dview();document.querySelectorAll("section").forEach(function(s,j){s.className=j==i?"on":""});document.querySelectorAll("nav button").forEach(function(b,j){b.className=j==i?"on":""})}
 $("nv").onclick=function(e){if(e.target.dataset.i)tab(+e.target.dataset.i)};
 
 var TOT=function(l,v,c){return '<div class="r" style="border-top:2px solid var(--bd);margin-top:8px;padding-top:8px"><b>'+l+'</b><b class="'+(c||"")+'">'+fmt(v)+'</b></div>'};
@@ -246,6 +254,121 @@ insB.onclick=function(){
 if(dp){dp.prompt();dp.userChoice.then(function(r){dp=null;if(r&&r.outcome==="accepted")hideIns()}).catch(function(){dp=null})}
 else insH.style.display=insH.style.display==="none"?"block":"none"};
 if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+/* ===== Deudas (Informe de Deudas CMF) ===== */
+var DR_DEF=2,DP_DEF=50;
+async function readDebt(f){
+var d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,A=[],tx="";
+for(var i=1;i<=d.numPages;i++){var c=await(await d.getPage(i)).getTextContent(),off=(i-1)*10000;c.items.forEach(function(x){tx+=x.str+" ";if(x.str.trim())A.push({s:x.str.trim(),x:x.transform[4],y:x.transform[5]-off,w:x.width})})}
+if(!/Informe de Deudas/i.test(tx)||!/Deuda Directa/i.test(tx))throw 1;
+var MO=/^\$\s?[\d.]+$/,DT=/^\d{2}\/\d{2}\/\d{4}$/,mv=function(s){return parseInt(s.replace(/\D/g,""),10)||0},byY=function(a,b){return b.y-a.y},
+hts=A.filter(function(a){return /^Tipo de/i.test(a.s)}).sort(byY),ht=hts[0],hf=A.filter(function(a){return /^Fecha de/i.test(a.s)}).sort(byY)[0];
+if(!ht||!hf)throw 1;
+var ct=ht.x+ht.w/2,cf=hf.x+hf.w/2,L=ct-(cf-ct)/2,hy=ht.y,
+ind=A.filter(function(a){return /^Deuda Indirecta/i.test(a.s)}).sort(byY)[0],
+tl=A.filter(function(a){return /^Total$/i.test(a.s)}).map(function(a){return a.y}),rows=[],ok=true,out=[];
+A.filter(function(a){return DT.test(a.s)&&a.y<hy}).sort(byY).forEach(function(a){
+var m=A.filter(function(b){return MO.test(b.s)&&Math.abs(b.y-a.y)<5&&b.x>a.x}).sort(function(p,q){return p.x-q.x});
+if(m.length>=5)rows.push({a:a,m:m,ind:!!(ind&&a.y<ind.y)})});
+var hb=function(h){var k=A.filter(function(a){return a.y<=h.y+3&&a.y>h.y-22&&a.x<L+200});return Math.min.apply(null,k.map(function(a){return a.y}))-3};
+rows.forEach(function(r,i){var pv=rows[i-1],nx=rows[i+1],up,lo;
+up=pv&&pv.ind===r.ind?(pv.a.y+r.a.y)/2:(r.ind&&ind?(hts[1]?hb(hts[1]):ind.y-2):hb(ht));
+if(nx&&nx.ind===r.ind)lo=(nx.a.y+r.a.y)/2;else{var t=tl.filter(function(y){return y<r.a.y}).sort(function(a,b){return b-a})[0];lo=t!==undefined?t+3:r.a.y-25}
+var nmI=A.filter(function(b){return !MO.test(b.s)&&!DT.test(b.s)&&b.y<=up&&b.y>lo&&b.x<r.a.x-5}).sort(function(a,b){return (Math.round(b.y/4)-Math.round(a.y/4))||a.x-b.x}),
+nm=nmI.filter(function(b){return b.x<L}).map(function(b){return b.s}).join(" ").replace(/\s+/g," ").trim(),
+tp=nmI.filter(function(b){return b.x>=L}).map(function(b){return b.s}).join(" ").replace(/\s+/g," ").trim(),rn=false,mm;
+while((mm=nm.match(/\s*\((\d)\)\s*$/))){if(mm[1]=="1")rn=true;nm=nm.slice(0,mm.index)}
+var v=r.m.slice(0,5).map(function(b){return mv(b.s)});
+if(v[0]!==v[1]+v[2]+v[3]+v[4])ok=false;
+out.push({n:nm||"Acreedor",t:tp,f:r.a.s,tot:v[0],v:v[1],a1:v[2],a2:v[3],a3:v[4],r:rn,i:r.ind})});
+if(!out.length&&!/No registra informaci/i.test(tx))throw 1;
+var em=tx.match(/EMITIDO EL\s*(\d{2}\/\d{2}\/\d{4})/i),up2=tx.match(/ACTUALIZADA AL\s*(\d{2}\/\d{2}\/\d{4})/i);
+return{e:em?em[1]:"",u:up2?up2[1]:"",ok:ok,d:out}}
+$("dpdf").onchange=async function(e){var f=e.target.files[0];if(!f)return;$("dst").textContent="Leyendo informe…";
+var CDN="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",errs=[],p=null,tries=[["lib/pdf.worker.min.js",0],[CDN,0],["lib/pdf.worker.min.js",1]];
+for(var i=0;i<tries.length&&!p;i++){var W=window.Worker;
+try{if(typeof pdfjsLib==="undefined")throw new Error("pdf.js no cargó");pdfjsLib.GlobalWorkerOptions.workerSrc=tries[i][0];if(tries[i][1])window.Worker=undefined;p=await readDebt(f)}
+catch(x){console.error(x);if(x===1){errs=[1];break}errs.push((x&&x.message)?x.message:String(x))}finally{window.Worker=W}}
+e.target.value="";
+if(p){dadd({e:p.e,u:p.u,ok:p.ok,d:p.d});save();var dg=document.getElementById("diag");if(dg)dg.remove();
+$("dst").textContent=p.d.length?"Listo, guardé este informe en tu historial: leí "+p.d.length+(p.d.length==1?" deuda":" deudas")+(p.u?" (información al "+p.u+")":"")+".":"El informe no registra deudas.";dview();ahorro()}
+else $("dst").textContent=errs[0]===1?"No reconocí este PDF como un Informe de Deudas de la CMF.":"No pude leer este PDF: "+errs.join(" | ")+" [app "+window.APPV+"]"};
+
+
+function dk(r){var a=String(r.u||r.e||"").split("/");return a.length==3?(+a[2])*10000+(+a[1])*100+(+a[0]):0}
+function dL(r){return r.d.filter(function(x){return !x.i})}
+function dS(r,k){return dL(r).reduce(function(t,x){return t+(x[k]||0)},0)}
+function dsync(){if(S.debt&&!S.dh)S.dh=[S.debt];S.dh=S.dh||[];S.dh.sort(function(a,b){return dk(a)-dk(b)});S.debt=S.dh.length?S.dh[S.dh.length-1]:null}
+function dadd(r){S.dh=(S.dh||[]).filter(function(x){return dk(x)!==dk(r)}).concat([r]);dsync()}
+function dprev(){dsync();return S.dh.length>1?S.dh[S.dh.length-2]:null}
+function dcmp(a,b){var A={},B={},o=[];dL(a).forEach(function(x){A[nm(x.n)]=x});dL(b).forEach(function(x){B[nm(x.n)]=x});
+Object.keys(B).forEach(function(k){var y=B[k],x=A[k];if(!x)o.push([0,'<b>Nueva:</b> '+esc(y.n)+' '+fmt(y.tot)]);
+else{if(x.a3>0&&y.a3==0)o.push([2,'<b>Saliste de mora de 90+ días:</b> '+esc(y.n)]);
+if(x.tot!=y.tot){var d=y.tot-x.tot;o.push([d<0?1:0,esc(y.n)+': de '+fmt(x.tot)+' a '+fmt(y.tot)+' ('+(d>0?"+":"")+fmt(d)+')'])}}});
+Object.keys(A).forEach(function(k){if(!B[k])o.push([3,'<b>Ya no aparece (pagada o cerrada):</b> '+esc(A[k].n)+' ('+fmt(A[k].tot)+')'])});
+return o.sort(function(x,y){return y[0]-x[0]}).map(function(c){return '<div class="it '+(c[0]>=1?"pos":"neg")+'">'+c[1]+'</div>'}).join("")||'<div class="mu">Sin cambios entre los dos informes.</div>'}
+function dhist(){dsync();var H=S.dh;if(!H.length)return"";
+var h='<div class="c"><h2>Tus informes guardados</h2><div style="overflow-x:auto"><table class="tb"><tr><th>Fecha</th><th>Deuda</th><th>Mora 90+</th><th>Cambio</th><th></th></tr>'+H.map(function(r,i){var t=dS(r,"tot"),d=i?t-dS(H[i-1],"tot"):null;
+return '<tr><td>'+esc(r.u||r.e||"-")+'</td><td><b>'+fmt(t)+'</b></td><td>'+fmt(dS(r,"a3"))+'</td><td class="'+(d<0?"pos":d>0?"neg":"")+'">'+(d===null?"-":(d>0?"+":"")+fmt(d))+'</td><td><button class="x" data-dh="'+i+'">Borrar</button></td></tr>'}).join("")+'</table></div></div>';
+if(H.length<2)return h+'<div class="c"><div class="mu">Cuando subas tu próximo informe (por ejemplo el mes que viene) te muestro cuánto bajó tu deuda y si saliste de mora.</div></div>';
+var a=H[H.length-2],b=H[H.length-1],t0=dS(a,"tot"),t1=dS(b,"tot"),m0=dS(a,"a3"),m1=dS(b,"a3"),tr=function(l,x,y){var d=y-x;return '<div class="r"><span>'+l+'</span><span>'+fmt(x)+' a <b>'+fmt(y)+'</b> <span class="'+(d<0?"pos":d>0?"neg":"")+'">('+(d>0?"+":"")+fmt(d)+')</span></span></div>'};
+return h+'<div class="c"><h2>Qué cambió desde el informe anterior</h2><div class="mu">'+esc(a.u||a.e||"")+' → '+esc(b.u||b.e||"")+'</div>'+tr("Deuda total",t0,t1)+tr("En mora de 90+ días",m0,m1)+(t1<t0?'<div class="mu pos" style="margin:6px 0">Bajaste tu deuda en '+fmt(t0-t1)+'. Sigue así.</div>':t1>t0?'<div class="mu neg" style="margin:6px 0">Tu deuda subió '+fmt(t1-t0)+'. Puede ser por intereses o por deuda nueva.</div>':'')+dcmp(a,b)+'</div>'}
+function dsim(L,P,r,x){var B=L.map(function(z){return z.tot}),AR=L.map(function(z){return z.a1+z.a2}),S0=function(a){return a.reduce(function(s,v){return s+v},0)},t0=S0(B),P2=P+(x||0),
+ord=L.map(function(_,i){return i}).sort(function(a,b){return L[a].tot-L[b].tot}),dn=[],ev=[],paid=0,m=0,arM=0,hasAr=S0(AR)>0;
+if(P2<=0||!L.length)return{ok:false,empty:!L.length};
+while(m<600){m++;B=B.map(function(b){return b>0?b*(1+r):0});var pay=P2;
+ord.forEach(function(i){var q=Math.min(pay,AR[i],B[i]);if(q>0){B[i]-=q;AR[i]-=q;pay-=q}});
+ord.forEach(function(i){var q=Math.min(pay,B[i]);if(q>0){B[i]-=q;pay-=q}});
+paid+=P2-pay;
+if(hasAr&&!arM&&AR.every(function(v){return v<1}))arM=m;
+ord.forEach(function(i){if(B[i]<1&&!dn[i]){dn[i]=1;B[i]=0;ev.push({n:L[i].n,m:m})}});
+if(S0(B)<1)break;
+if(m==24&&S0(B)>t0*1.2)return{ok:false}}
+return{ok:S0(B)<1,months:m,paid:paid,int:paid-t0,ev:ev,arM:arM,ar:S0(L.map(function(z){return z.a1+z.a2}))}}
+function mtxt(n){var y=Math.floor(n/12),m=n%12;return n<12?n+(n==1?" mes":" meses"):y+(y==1?" año":" años")+(m?" y "+m+(m==1?" mes":" meses"):"")}
+function addM(n){var t=new Date();return new Date(t.getFullYear(),t.getMonth()+n,1).toLocaleDateString("es-CL",{month:"long",year:"numeric"})}
+function dplan(){var D=S.debt;if(!D)return null;var L=D.d.filter(function(x){return !x.i}),c=calc(),base=Math.max(0,c.lo-c.fj),pct=S.dp||DP_DEF,auto=Math.round(base*pct/100),P=S.dov>0?S.dov:auto,r=(S.dr==null?DR_DEF:S.dr)/100,ex=Math.round((S.vr||0)/3);
+return{L:L,c:c,base:base,pct:pct,auto:auto,P:P,r:r,ex:ex,a:dsim(L,P,r,0),b:dsim(L,P,r,ex),z:dsim(L,P,0,0)}}
+function dctl(){$("dcc").style.display=S.debt&&S.debt.d.length?"block":"none";$("dr").value=String(S.dr==null?DR_DEF:S.dr).replace(".",",");$("dp").value=S.dp||DP_DEF;$("dpv").textContent=(S.dp||DP_DEF)+"%";$("dov").value=S.dov>0?dots(S.dov):""}
+function dtag(x){var t=[];if(x.a3>0)t.push('<span class="tg" style="background:var(--wr);color:#fff">90+ días de atraso</span>');if(x.a1+x.a2>0)t.push('<span class="tg n">30–89 días de atraso</span>');if(!x.a1&&!x.a2&&!x.a3)t.push('<span class="tg">Al día</span>');if(x.r)t.push('<span class="tg">Renegociada</span>');return t.join("")}
+function dlist(){var D=S.debt;if(!D){$("dl").innerHTML='<div class="c"><h2>Deudas</h2><div class="mu">Sube tu Informe de Deudas de la CMF y armo un plan conservador para pagarlas. Si no lo tienes, lo descargas gratis en cmfchile.cl con tu ClaveÚnica.</div></div>';return}
+var L=D.d.filter(function(x){return !x.i}),I=D.d.filter(function(x){return x.i}),sm=function(a,k){return a.reduce(function(s,x){return s+x[k]},0)},T=sm(L,"tot"),
+seg=[["v","var(--ac)","Vigente"],["a1","var(--gd)","30 a 59 días"],["a2","#d98a2b","60 a 89 días"],["a3","var(--wr)","90 o más días"]],
+h='<div class="c"><h2>Tus deudas'+(D.u?' · al '+esc(D.u):'')+'</h2><div class="big">'+fmt(T)+'</div><div class="mu">Deuda directa total en el sistema financiero</div>';
+if(T>0)h+='<div class="bar">'+seg.map(function(s){return '<i style="background:'+s[1]+';width:'+sm(L,s[0])/T*100+'%"></i>'}).join("")+'</div>'+seg.filter(function(s){return sm(L,s[0])>0}).map(function(s){return '<div class="r" style="margin:3px 0"><span><span style="color:'+s[1]+'">■</span> '+s[2]+'</span><b>'+fmt(sm(L,s[0]))+'</b></div>'}).join("");
+if(!D.ok)h+='<p class="w">Algunas cifras leídas no cuadran entre sí. Compara con tu informe antes de decidir.</p>';
+h+='</div>';
+if(L.length)h+='<div class="c"><h2>Detalle por acreedor</h2>'+L.map(function(x){var p=[];if(x.v)p.push("Vigente "+fmt(x.v));if(x.a1)p.push("30–59 d: "+fmt(x.a1));if(x.a2)p.push("60–89 d: "+fmt(x.a2));if(x.a3)p.push("90+ d: "+fmt(x.a3));
+return '<div class="it"><div class="h"><span>'+esc(x.n)+'</span><span>'+fmt(x.tot)+'</span></div>'+dtag(x)+'<div class="mu">'+esc(x.t)+(x.f?' · desde '+esc(x.f):'')+'<br>'+p.join(" · ")+'</div></div>'}).join("")+'</div>';
+if(I.length)h+='<div class="c"><h2>Deuda indirecta (como aval o codeudor)</h2><div class="mu">No la incluyo en el plan: la paga otra persona. Pero si deja de pagar, te puede cobrar a ti.</div>'+I.map(function(x){return '<div class="it"><div class="h"><span>'+esc(x.n)+'</span><span>'+fmt(x.tot)+'</span></div>'+dtag(x)+'</div>'}).join("")+'</div>';
+h+=dhist();$("dl").innerHTML=h}
+function dres(){var Pn=dplan();if(!Pn||!Pn.L.length){$("dpl").innerHTML="";return}
+var a=Pn.a,L=Pn.L,A9=L.reduce(function(s,x){return s+x.a3},0),A3=L.reduce(function(s,x){return s+x.a1+x.a2},0),h='<div class="c"><h2>Plan conservador de pago</h2>';
+if(!S.liq)h+='<p class="w">Primero sube tu liquidación (pestaña Subir) para que calcule cuánto puedes pagar sin contar tus extras.</p>';
+h+='<div class="mu">Lo que destinas a deudas cada mes</div><div class="big">'+fmt(Pn.P)+'</div><div class="mu">'+(S.dov>0?'Monto que pusiste tú.':'Tu mes sin extras te deja '+fmt(Pn.base)+' después de gastos fijos y destinas el '+Pn.pct+'%. El resto queda para el día a día y tu colchón.')+'</div>';
+if(Pn.P<=0)h+='<p class="w">Con tu mes sin extras no sobra plata para pagar deudas. Antes de pagar, revisa tus gastos fijos en la pestaña Plan y pide una repactación (paso 2 abajo).</p>';
+else if(!a.ok)h+='<p class="w">Con este monto y ese interés la deuda no baja: los intereses la hacen crecer. Sube el monto o negocia sin intereses (paso 2).</p>';
+else{h+='<div class="r" style="margin-top:10px"><span>Terminas de pagar en</span><b>'+mtxt(a.months)+' (≈ '+addM(a.months)+')</b></div><div class="r"><span>Intereses estimados</span><b class="neg">'+fmt(a.int)+'</b></div>';
+h+='<div class="it"><b>Orden de pago</b></div>'+(a.arM?'<div class="it">1. Ponerte al día en lo atrasado de 30–89 días ('+fmt(a.ar)+'): listo en el mes '+a.arM+'.</div>':'')+a.ev.map(function(v,i){return '<div class="it">'+(i+1+(a.arM?1:0))+'. '+esc(v.n)+': pagada en el mes '+v.m+'</div>'}).join("")}
+h+='<div class="it"><b>Qué pasaría si…</b></div>';
+if(Pn.ex>0&&Pn.b.ok)h+='<div class="it">Además destinas un tercio de tus extras ('+fmt(Pn.ex)+' al mes, cuando los recibas): <b>'+mtxt(Pn.b.months)+'</b>.</div>';
+if(Pn.z.ok)h+='<div class="it">Negocias y te eliminan intereses y multas: <b>'+mtxt(Pn.z.months)+'</b>.</div>';
+h+='<div class="mu" style="margin-top:8px">Cálculo estimado: el informe no trae tasas, así que supongo un interés de '+(S.dr==null?DR_DEF:S.dr).toLocaleString("es-CL")+'% mensual y que no hay deudas nuevas. Si alguna cuota ya se descuenta de tu liquidación, no la cuentes dos veces: ponla como gasto fijo o ajusta el monto de arriba.</div></div>';
+var nombres=L.filter(function(x){return x.a3>0}).map(function(x){return esc(x.n)}).join(", "),st=[];
+st.push('<b>No tomes deuda nueva.</b> No uses tarjetas ni líneas de crédito disponibles, aunque el informe las muestre libres. Cada compra nueva alarga el plan.');
+if(A3>0)st.push('<b>Ponte al día en lo atrasado ('+fmt(A3)+').</b> Es lo más urgente: si pasa a 90 días o más, el problema crece.');
+if(A9>0)st.push('<b>Negocia lo que está en mora de 90+ días ('+fmt(A9)+', '+Math.round(A9/L.reduce(function(s,x){return s+x.tot},0)*100)+'% de tu deuda).</b> Contacta a '+nombres+'. Pide repactar, que te eliminen intereses y multas por mora, el CAE o costo total, y el acuerdo por escrito. En las cajas de compensación pregunta si puedes pagar con descuento por planilla. Con dos o más deudas en mora también puedes revisar en superir.cl si calificas a su renegociación gratuita; confirma los requisitos allí.');
+else st.push('<b>Pide siempre el CAE o costo total</b> antes de aceptar cualquier cambio en tus créditos.');
+if(L.some(function(x){return x.r}))st.push('<b>Tienes una operación renegociada.</b> Cumple sus cuotas al día para no perder las condiciones acordadas.');
+st.push('<b>Paga en el orden indicado</b> y no cambies el monto cada mes: lo conservador es un pago que puedas sostener incluso sin extras.');
+st.push('<b>Al terminar,</b> manda ese mismo monto a tu ahorro (pestaña Ahorro): ya estás acostumbrado a vivir sin él.');
+h+='<div class="c"><h2>Pasos a seguir</h2>'+st.map(function(x,i){return '<div class="it">'+(i+1)+'. '+x+'</div>'}).join("")+'<div class="mu" style="margin-top:8px">Orientación general, no es asesoría financiera ni legal. Verifica condiciones y requisitos con cada institución.</div></div>';
+$("dpl").innerHTML=h}
+function dview(){dlist();dctl();dres()}
+$("dl").onclick=function(e){var i=e.target.dataset.dh;if(i!=null&&confirm("¿Borrar este informe de deudas de tu dispositivo?")){S.dh.splice(+i,1);dsync();save();$("dst").textContent="Informe borrado.";dview();ahorro()}};
+$("dr").oninput=function(){var v=parseFloat($("dr").value.replace(",","."));S.dr=isNaN(v)?0:Math.min(10,Math.max(0,v));save();dres();ahorro()};
+$("dp").oninput=function(){S.dp=+$("dp").value;$("dpv").textContent=S.dp+"%";save();dres();ahorro()};
+$("dov").oninput=function(){S.dov=N($("dov").value);save();dres();ahorro()};
+
 function resumen(){var P=last(),c=calc(),tot=S.sav.reduce(function(a,x){return a+x.a},0),h="";
 if(!P){$("rsm").innerHTML='<div class="c"><h2>Resumen</h2><div class="mu">Aún no hay liquidaciones. Ve a la pestaña <b>Subir</b> y sube tu PDF para ver aquí tu resumen.</div></div>';return}
 var H=sum(P.h),D=sum(P.d),pr=S.pays[S.pays.length-2],d=pr?P.liq-pr.liq:null;
@@ -260,11 +383,13 @@ h+='<div class="c"><h2>Tu ahorro</h2><div class="big">'+fmt(tot)+'</div><div cla
 +(nx&&c.sv>0?'<div class="mu">Te faltan '+fmt(nx-tot)+' para la siguiente meta: '+(Math.ceil((nx-tot)/c.sv)<=1?'1 mes':'unos '+Math.ceil((nx-tot)/c.sv)+' meses')+' ahorrando '+fmt(c.sv)+'.</div>':nx?'':'<div class="mu pos">Ya superaste la meta de 6 meses de gastos. Sigue invirtiendo cada mes.</div>')+'</div>';
 var L=S.pays.slice(-6),mx=Math.max.apply(null,L.map(function(x){return x.liq}).concat([1]));
 if(L.length>1)h+='<div class="c"><h2>Tu líquido mes a mes</h2>'+L.map(function(x){return '<div class="r"><span style="flex:0 0 120px;font-size:12px">'+esc(x.m)+'</span><span style="flex:1;background:var(--bd);border-radius:6px;height:12px;overflow:hidden"><i style="display:block;height:100%;width:'+(x.liq/mx*100)+'%;background:var(--ac)"></i></span><b style="font-size:13px">'+fmt(x.liq)+'</b></div>'}).join("")+'</div>';
+if(S.debt&&S.debt.d.some(function(x){return !x.i})){var Dp=dplan(),dT=Dp.L.reduce(function(s,x){return s+x.tot},0),d9=Dp.L.reduce(function(s,x){return s+x.a3},0);
+h+='<div class="c"><h2>Tus deudas</h2><div class="big neg">'+fmt(dT)+'</div><div class="mu">'+(dT?Math.round(d9/dT*100):0)+'% está en mora de 90 días o más.</div>'+(function(){var pr=dprev();if(!pr)return"";var dd=dT-dS(pr,"tot");return '<div class="mu">'+(dd<0?"▼ ":dd>0?"▲ ":"")+'<span class="'+(dd<0?"pos":dd>0?"neg":"")+'">'+(dd>0?"+":"")+fmt(dd)+'</span> respecto al informe del '+esc(pr.u||pr.e||"")+'</div>'})()+(Dp.a.ok?'<div class="mu">Plan conservador: unos '+mtxt(Dp.a.months)+' pagando '+fmt(Dp.P)+' al mes.</div>':'<div class="mu">Revisa tu plan de pago en la pestaña Deudas.</div>')+'</div>'}
 var cs=consejos(c,tot,NV);h+='<div class="c"><h2>Tu próximo paso</h2><div class="it">'+cs[0]+'</div><div class="mu">Más consejos para tu nivel en la pestaña Ahorro.</div></div>';
 h+='<p class="mu" style="text-align:center">UTM vigente: '+fmt(S.utm||72802)+'</p>';
 $("rsm").innerHTML=h}
 
-function all(){pmSel();showPay();utm();fill();$("ut").value=dots(S.utm||72802);$("pu").value=S.pu?String(S.pu).replace(".",","):"";plan();hist();ahorro();if(!$("am").value)$("am").value=last()?last().m:""}
+function all(){dsync();pmSel();showPay();utm();fill();$("ut").value=dots(S.utm||72802);$("pu").value=S.pu?String(S.pu).replace(".",","):"";plan();hist();ahorro();dview();if(!$("am").value)$("am").value=last()?last().m:""}
 document.addEventListener("input",function(e){var t=e.target;if(t.dataset&&t.dataset.m!=null)t.value=t.value.trim()===""?"":dots(N(t.value))},true);
 function wel(o){$("wl").className=o?"ov on":"ov";if(!o)try{localStorage.setItem("mpr_w","1")}catch(e){}}
 $("hw").onclick=function(){wel(1)};$("wc").onclick=function(){wel(0)};
