@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <script>
-window.APPV="v8";
+window.APPV="v9";
 function diag(m,bad){try{var d=document.getElementById("diag");if(!d){d=document.createElement("div");d.id="diag";d.onclick=function(){d.remove()};d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;padding:10px 12px;font:13px/1.35 system-ui,sans-serif;white-space:pre-wrap;word-break:break-word;max-height:40vh;overflow:auto";(document.body||document.documentElement).appendChild(d)}
 d.style.background=bad?"#b3402a":"#1f2937";d.style.color="#fff";d.textContent=m+" [app "+window.APPV+"] (toca para cerrar)"}catch(e){}}
 window.addEventListener("error",function(e){diag("Error: "+(e.message||"desconocido")+(e.filename?" en "+e.filename.split("/").pop()+":"+e.lineno:""),1)});
@@ -86,7 +86,7 @@ button.b{padding:10px 14px;border:0;border-radius:10px;background:var(--ac);colo
 
 
 <p class="mu">Orientación general, no es asesoría financiera. Rentabilidades y productos conviene verificarlos antes de invertir.</p>
-<p class="mu" style="text-align:center;font-size:12px;opacity:.8">v8 · <a href="#" id="bk" style="color:inherit">Respaldar datos</a> · <a href="#" id="rs2" style="color:inherit">Restaurar</a> · <a href="#" onclick="resetApp();return false" style="color:inherit">Actualizar app</a><input type="file" id="rf" accept=".json,application/json" style="display:none"></p>
+<p class="mu" style="text-align:center;font-size:12px;opacity:.8">v9 · <a href="#" id="bk" style="color:inherit">Respaldar datos</a> · <a href="#" id="rs2" style="color:inherit">Restaurar</a> · <a href="#" onclick="resetApp();return false" style="color:inherit">Actualizar app</a><input type="file" id="rf" accept=".json,application/json" style="display:none"></p>
 </main>
 <div class="ov" id="wl"><div class="md"><h3>Bienvenido a Mi plan de riqueza</h3><div class="mu">Soy Luis Rivera, creador de esta app. La hice para que entiendas tu liquidación de sueldo y armes un plan de ahorro realista, basado en lo que de verdad ganas.</div>
 <h4>Para qué sirve</h4><ul><li>Entender cada ítem de tu liquidación: qué ganas, qué te descuentan y cuánto llega a tu banco.</li><li>Calcular cuánto puedes ahorrar sin quedarte sin plata para el día a día.</li><li>Llevar tu historial y tu ahorro, avanzando por los 4 niveles: Sobrevivir, Estabilizar, Crecer y Libre.</li></ul>
@@ -190,13 +190,46 @@ function utm(){var e=S.ex.filter(function(x){return nm(x.n)=="pension"})[0],u=S.
 $("pr").innerHTML=!e?"":S.pu>0?"Pensión = "+S.pu.toLocaleString("es-CL")+" UTM × "+fmt(u)+" = <b>"+fmt(e.a)+"</b>":"Tu pensión de "+fmt(e.a)+" equivale a <b>"+(e.a/u).toLocaleString("es-CL",{maximumFractionDigits:2})+" UTM</b>."}
 $("ut").oninput=function(){S.utm=N($("ut").value);utm();save();fx();plan();ahorro()};
 $("pu").oninput=function(){S.pu=parseFloat($("pu").value.replace(",","."))||0;utm();save();fx();plan();ahorro()};
+var NVN=["Sobrevivir","Estabilizar","Crecer","Libre"];
+function nivel(c,tot){var m1=c.g,m2=6*c.g,m4=300*c.g,l=c.g<=0?1:tot<m1?1:tot<m2?2:tot<m4?3:4;return{l:l,m1:m1,m2:m2,m4:m4}}
+function consejos(c,tot,NV){var P=last(),H=P?sum(P.h):0,vr=S.vr||0,sh=H?vr/H:0,lo=[],m=function(x){var n=Math.max(1,Math.ceil(x/c.sv));return n==1?"1 mes":"unos "+n+" meses"},B=function(t){return "<b>"+t+"</b> "},
+imp=P&&P.d.some(function(x){return /impuesto/.test(nm(x[0]))}),l=NV.l;
+if(c.neto<c.fj)lo.push(B("Primero, ordena los gastos.")+"Tus gastos fijos ("+fmt(c.fj)+") superan tu líquido ("+fmt(c.neto)+"). Revisa y recorta gastos fijos antes de ahorrar: es lo que más rápido mejora tu situación.");
+if(l==1){
+lo.push(B("Tu prioridad ahora:")+"juntar 1 mes de gastos ("+fmt(NV.m1)+"). Te faltan "+fmt(Math.max(0,NV.m1-tot))+(c.sv>0?", lo logras en "+m(Math.max(0,NV.m1-tot))+" con tu plan.":"."));
+lo.push(B("Deudas caras primero.")+"Tarjetas de crédito, líneas de crédito y créditos de consumo cobran más de lo que rinde cualquier inversión segura. Si tienes, págalas antes de invertir. Pregunta siempre por el CAE o el costo total del crédito, no solo por la cuota.");
+lo.push(B("Dónde guardarlo:")+"en una cuenta de ahorro o un fondo mutuo de muy bajo riesgo (money market), donde puedas sacar la plata en 1 o 2 días y separado de tu cuenta del día a día, para no gastarlo sin querer.");
+}else if(l==2){
+lo.push(B("Tu prioridad ahora:")+"llegar a 6 meses de gastos ("+fmt(NV.m2)+"). Te faltan "+fmt(Math.max(0,NV.m2-tot))+(c.sv>0?", lo logras en "+m(Math.max(0,NV.m2-tot))+" con tu plan.":"."));
+if(sh>=.3)lo.push(B("Tu sueldo tiene mucho extra.")+"El "+Math.round(sh*100)+"% de tus haberes son pagos variables que no están asegurados. Por eso tu fondo de emergencia es más importante que el de alguien con sueldo fijo: no gastes los extras como si fueran sueldo.");
+lo.push(B("Tu piso real:")+"en un mes sin extras tu líquido baja a unos "+fmt(c.lo)+". Ese es el escenario que tu fondo debe poder cubrir.");
+lo.push(B("Dónde guardarlo:")+"depósito a plazo renovable o fondo mutuo de renta fija de corto plazo, separados de tu cuenta diaria. Rinden más que una cuenta corriente y siguen siendo seguros y accesibles.");
+lo.push(B("Cobertura antes de invertir.")+"Revisa que tengas resueltos los riesgos grandes (salud complementaria, seguro de vida si tienes dependientes, SOAP y seguro del auto). Un imprevisto sin cobertura puede consumir tu fondo en un solo golpe.");
+}else if(l==3){
+var r=.04/12,fv=c.sv*(Math.pow(1+r,120)-1)/r;
+lo.push(B("Tu prioridad ahora:")+"ya tienes tu fondo de emergencia. Desde aquí, invierte "+fmt(c.sv)+" cada mes de forma constante, sin intentar adivinar el mejor momento.");
+if(c.sv>0)lo.push(B("Ejemplo ilustrativo:")+"invertir "+fmt(c.sv)+" al mes durante 10 años, con un retorno real supuesto de 4% anual, daría cerca de "+fmt(fv)+". No está garantizado: es solo para ver el efecto de la constancia y el tiempo.");
+lo.push(B("Diversifica.")+"Fondos mutuos balanceados o ETFs diversificados reparten el riesgo entre muchos activos. Evita concentrar todo en una sola acción o negocio, y compara los costos (TAC) porque se comen la rentabilidad con los años.");
+lo.push(B("APV y beneficio tributario.")+(imp?"En tu liquidación aparece impuesto, así que conviene evaluar el APV régimen B (rebaja tu base tributaria) frente al A (bonificación del Estado). ":"El APV tiene beneficio tributario: el régimen A da una bonificación del Estado y el B rebaja tu base de impuesto. ")+"Cuál te conviene depende de tu tramo; confírmalo con tu administradora antes de decidir.");
+lo.push(B("Cuida lo básico.")+"Mantén el fondo de emergencia intacto y aparte. Invierte en renta variable solo plata que no necesitarás en 5 años o más. Las caídas son normales: vender por pánico es lo que más daña. Revisa y reequilibra tu cartera una vez al año, y mira en qué fondo (A a E) está tu AFP según tu edad.");
+}else{
+lo.push(B("Nivel Libre.")+"Tus ahorros superan 300 veces tus gastos mensuales ("+fmt(NV.m4)+"). Con la regla orientativa del 4% anual, tus inversiones podrían sostener tus gastos.");
+lo.push(B("Ahora el foco cambia:")+"proteger lo que ya construiste. Diversifica entre distintos tipos de activos y países, mantén un fondo de liquidez de varios meses y cuida el efecto de la inflación sobre tus gastos.");
+lo.push(B("Piensa en el largo plazo.")+"Planificación tributaria, seguros y testamento o herencia conviene verlos con un asesor profesional. A este nivel una buena asesoría se paga sola.");
+}
+if(!S.sav.length)lo.push(B("Anota tu primer ahorro.")+"Registrar cada ahorro en la pestaña Ahorro te permite ver tu avance real contra el plan de "+fmt(c.sv)+" al mes.");
+else{var lm=S.sav[S.sav.length-1].m,t=S.sav.filter(function(x){return x.m==lm}).reduce(function(a,x){return a+x.a},0);
+if(c.sv>0){var pc=Math.round(t/c.sv*100);lo.push(B("Tu ritmo:")+"en "+esc(lm)+" registraste "+fmt(t)+", el "+pc+"% de lo recomendado ("+fmt(c.sv)+"). "+(pc>=100?"Vas al día o mejor, sigue así.":pc>=60?"Vas bien, un pequeño ajuste y llegas a la meta.":"Está bajo el plan: ajusta tu porcentaje de ahorro en la pestaña Plan si te resulta muy exigente, es mejor una meta que puedas cumplir todos los meses."))}}
+if(vr>0&&l<4)lo.push(B("Regla de los extras:")+"destina un tercio de tus pagos variables (este mes serían "+fmt(vr/3)+") directo a ahorro, apenas te paguen. Es plata que no está asegurada.");
+lo.push(B("Automatiza.")+"Programa una transferencia"+(c.sv>0?" de "+fmt(c.sv):"")+" el mismo día que te pagan: ahorrar antes de gastar es el hábito que más funciona.");
+return lo}
+
 var PL=["Cuenta de ahorro","Fondo mutuo","Depósito a plazo","APV","ETF / acciones","Efectivo","Otro"];
 function ahorro(){var c=calc(),tot=S.sav.reduce(function(a,x){return a+x.a},0),by={};S.sav.forEach(function(x){by[x.p]=(by[x.p]||0)+x.a});
-var m1=c.g,m2=6*c.g,lvl=tot<m1?1:tot<m2?2:3,h='<div class="c"><h2>Total ahorrado</h2><div class="big">'+fmt(tot)+'</div><div class="mu">Meta nivel 1: '+fmt(m1)+' · Meta nivel 2: '+fmt(m2)+'</div><div class="bar"><i style="background:var(--ac);width:'+Math.min(100,tot/(m2||1)*100)+'%"></i></div>';
+var NV=nivel(c,tot),m1=NV.m1,m2=NV.m2,lvl=NV.l,h='<div class="c"><h2>Total ahorrado</h2><div class="big">'+fmt(tot)+'</div><div class="mu">Meta nivel 1: '+fmt(m1)+' · Meta nivel 2: '+fmt(m2)+'</div><div class="bar"><i style="background:var(--ac);width:'+Math.min(100,tot/(m2||1)*100)+'%"></i></div>';
 h+='<div class="mu">Tu plan sugiere ahorrar '+fmt(c.sv)+' al mes.</div></div>';
 if(S.sav.length){h+='<div class="c"><h2>Dónde está tu plata</h2>'+PL.filter(function(k){return by[k]}).map(function(k){return '<div class="r"><span>'+k+'</span><b>'+fmt(by[k])+'</b></div>'}).join("")+'</div><div class="c"><h2>Registro</h2>'+S.sav.map(function(x,i){return '<div class="r"><span>'+esc(x.m)+' · '+x.p+'</span><span><b>'+fmt(x.a)+'</b> <button class="x" data-s="'+i+'">Borrar</button></span></div>'}).join("")+'</div>'}
-var A=[["Cuenta de ahorro o fondo mutuo de muy bajo riesgo: dejan sacar la plata rápido. Úsalos para tu colchón.","Primero paga deudas caras (tarjetas y créditos de consumo): rinden más que cualquier inversión."],["Depósito a plazo o fondo mutuo de renta fija corta para tu fondo de 6 meses, separado de tu cuenta diaria.","Los meses con muchos extras, ahorra más. Los meses flojos, el mínimo."],["APV: permite beneficio tributario y es un buen paso para largo plazo.","Fondos mutuos balanceados o ETFs diversificados reparten el riesgo. Invierte siempre el mismo monto cada mes."]][lvl-1];
-h+='<div class="c"><h2>Consejos para tu nivel ('+lvl+')</h2>'+A.map(function(x){return '<div class="it">'+x+'</div>'}).join("")+'<div class="it">Programa una transferencia automática el día que te pagan, así ahorras antes de gastar.</div><div class="it">Un tercio de lo que ganas en extras (festivos, viajes) conviene que vaya directo a ahorro: es plata que no está asegurada.</div></div>';
+h+='<div class="c"><h2>Consejos para tu nivel ('+lvl+': '+NVN[lvl-1]+')</h2>'+consejos(c,tot,NV).map(function(x){return '<div class="it">'+x+'</div>'}).join("")+'<div class="mu" style="margin-top:8px">Orientación general según tus números; no es asesoría financiera. Verifica productos, tasas y condiciones antes de contratar.</div></div>';
 $("sa").innerHTML=h;resumen()}
 $("sa").onclick=function(e){if(e.target.dataset.s!=null){S.sav.splice(+e.target.dataset.s,1);save();ahorro()}};
 $("ab").onclick=function(){var a=N($("aa").value);if(a<=0)return;S.sav.push({m:$("am").value||"Sin mes",a:a,p:$("ap").value});$("aa").value="";save();ahorro()};
@@ -222,11 +255,12 @@ h+='<div class="c"><h2>Tu último mes · '+esc(P.m)+'</h2><div class="mu">Lo que
 var vr=S.vr||0;
 h+='<div class="c"><h2>Tu plan de ahorro</h2><div class="r"><span>Gastos fijos</span><b>'+fmt(c.fj)+'</b></div><div class="r"><span>Te sobra después de gastos fijos</span><b class="'+(c.neto-c.fj<0?"neg":"")+'">'+fmt(c.neto-c.fj)+'</b></div><div class="r"><span>Ahorro recomendado ('+S.pc+'%)</span><b class="pos">'+fmt(c.sv)+'</b></div><div class="r"><span>Para el día a día</span><b>'+fmt(c.dia)+'</b></div>'
 +'<div class="mu">Si un mes no tienes extras ('+fmt(vr)+' este mes, el '+(H?Math.round(vr/H*100):0)+'% de tus haberes), tu líquido bajaría a unos '+fmt(c.lo)+'.</div>'+(c.neto<c.fj?'<p class="w">Tus gastos fijos superan tu líquido.</p>':c.lo<c.fj?'<p class="w">Sin extras no alcanzas a cubrir tus gastos fijos.</p>':"")+'</div>';
-var m1=c.g,m2=6*c.g,lvl=tot<m1?1:tot<m2?2:3,NM=["Sobrevivir","Estabilizar","Crecer"],nx=lvl==1?m1:lvl==2?m2:0;
+var NV=nivel(c,tot),m1=NV.m1,m2=NV.m2,lvl=NV.l,NM=NVN,nx=lvl==1?m1:lvl==2?m2:0;
 h+='<div class="c"><h2>Tu ahorro</h2><div class="big">'+fmt(tot)+'</div><div class="mu">Nivel '+lvl+': '+NM[lvl-1]+(c.g>0?' · cubres '+(tot/c.g).toLocaleString("es-CL",{maximumFractionDigits:1})+' meses de gastos':'')+'</div><div class="bar"><i style="background:var(--ac);width:'+Math.min(100,tot/(m2||1)*100)+'%"></i></div>'
-+(nx&&c.sv>0?'<div class="mu">Te faltan '+fmt(nx-tot)+' para la siguiente meta: unos '+Math.ceil((nx-tot)/c.sv)+' meses ahorrando '+fmt(c.sv)+'.</div>':nx?'':'<div class="mu pos">Ya superaste la meta de 6 meses de gastos. Sigue invirtiendo cada mes.</div>')+'</div>';
++(nx&&c.sv>0?'<div class="mu">Te faltan '+fmt(nx-tot)+' para la siguiente meta: '+(Math.ceil((nx-tot)/c.sv)<=1?'1 mes':'unos '+Math.ceil((nx-tot)/c.sv)+' meses')+' ahorrando '+fmt(c.sv)+'.</div>':nx?'':'<div class="mu pos">Ya superaste la meta de 6 meses de gastos. Sigue invirtiendo cada mes.</div>')+'</div>';
 var L=S.pays.slice(-6),mx=Math.max.apply(null,L.map(function(x){return x.liq}).concat([1]));
 if(L.length>1)h+='<div class="c"><h2>Tu líquido mes a mes</h2>'+L.map(function(x){return '<div class="r"><span style="flex:0 0 120px;font-size:12px">'+esc(x.m)+'</span><span style="flex:1;background:var(--bd);border-radius:6px;height:12px;overflow:hidden"><i style="display:block;height:100%;width:'+(x.liq/mx*100)+'%;background:var(--ac)"></i></span><b style="font-size:13px">'+fmt(x.liq)+'</b></div>'}).join("")+'</div>';
+var cs=consejos(c,tot,NV);h+='<div class="c"><h2>Tu próximo paso</h2><div class="it">'+cs[0]+'</div><div class="mu">Más consejos para tu nivel en la pestaña Ahorro.</div></div>';
 h+='<p class="mu" style="text-align:center">UTM vigente: '+fmt(S.utm||72802)+'</p>';
 $("rsm").innerHTML=h}
 
