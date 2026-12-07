@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Mi Plan de Riqueza",
+  "short_name": "Mi Plan",
+  "description": "Entiende tu liquidación de sueldo y arma tu plan de ahorro.",
+  "lang": "es",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#043513",
+  "theme_color": "#043513",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
